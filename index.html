@@ -127,6 +127,7 @@ h2{font-size:17px;color:#fff;text-shadow:0 0 8px var(--a),0 0 18px var(--a)}h2::
 </div>
 <div class="chips speed sp"><button class="cut" data-v="45">ゆっくり</button><button class="cut" data-v="70">ふつう</button><button class="cut" data-v="100">はやい</button></div>
 <div class="chips step fi"><button class="cut">1</button><button class="cut">2</button><button class="cut">3</button><button class="cut">4</button><button class="cut">5</button></div>
+<div class="chips power fi"><button class="cut" data-w="0.62">弱い力</button><button class="cut" data-w="0.8">中の力</button><button class="cut" data-w="1">ふつうの力</button></div>
 </section>
 
 <button id="stop" class="cut">止まる</button>
@@ -230,10 +231,14 @@ $$('[data-c]').forEach(b=>hold(b,()=>{const c=(fine?'b':'a')+b.dataset.c;return 
 $$('[data-p]').forEach(b=>hold(b,()=>{const c=(fine?'q':'p')+b.dataset.p;return lit(b,()=>c)}));
 
 // 車をちょっとだけ動かす（押し続けると、ちょっとずつくり返す）
-const MS=[40,60,85,115,150]; let step=Math.min(4,Math.max(0,load('step',1)|0));
-$$('[data-n]').forEach(b=>hold(b,()=>{const c=`n${b.dataset.n},${MS[step]}`;return lit(b,()=>c,{once:true})}));
+const MS=[20,30,45,75,130]; let step=Math.min(4,Math.max(0,load('step4',0)|0)), power=1;
+$$('[data-n]').forEach(b=>hold(b,()=>{const c=`n${b.dataset.n.split(',').map(v=>+(v*power).toFixed(2))},${MS[step]}`;return lit(b,()=>c,{once:true})}));
 const steps=[...$$('.step button')], showStep=()=>{steps.forEach((b,i)=>b.classList.toggle('on',i===step));$('#amt').textContent=step+1};
-steps.forEach((b,i)=>b.onclick=()=>{step=i;save('step',i);showStep()}); showStep();
+steps.forEach((b,i)=>b.onclick=()=>{step=i;save('step4',i);showStep()}); showStep();
+// 車をちょっと動かす時の力（micro:bitの65%に、この数をかける）
+const pw=[...$$('.power button')], showPw=()=>pw.forEach(b=>b.classList.toggle('on',+b.dataset.w===power));
+if(pw.some(b=>+b.dataset.w===load('power4',1)))power=load('power4',1);
+pw.forEach(b=>b.onclick=()=>{power=+b.dataset.w;save('power4',power);showPw()}); showPw();
 
 // 車のハンドル
 const pad=$('#pad'), knob=$('#knob'), bar=(id,v)=>{$(id).style.transform=`scaleY(${v/100})`};
