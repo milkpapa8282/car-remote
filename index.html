@@ -120,7 +120,7 @@ h2{font-size:17px;color:#fff;text-shadow:0 0 8px var(--a),0 0 18px var(--a)}h2::
 <button class="hold" id="nb" data-n="-1,-1" aria-label="ちょっと後ろへ"><svg viewBox="0 0 140 62"><path d="M70 60 12 28 28 2h84l16 26z"/><text x="70" y="30">後ろへ</text></svg></button>
 <button class="hold" id="nl" data-n="-1,1" aria-label="ちょっと左へ回る"><svg viewBox="0 0 62 60"><path d="M2 30 24 4h36v52H24z"/><text x="36" y="36">左</text></svg></button>
 <button class="hold" id="nr" data-n="1,-1" aria-label="ちょっと右へ回る"><svg viewBox="0 0 62 60"><path d="M60 30 38 4H2v52h36z"/><text x="26" y="36">右</text></svg></button>
-<div id="core">動く量<b id="amt">2</b></div>
+<div id="core"><span id="lab"></span><b id="amt">2</b></div>
 </div>
 </div>
 <div class="bar">右<b><em id="br"></em></b></div>
@@ -149,7 +149,7 @@ h2{font-size:17px;color:#fff;text-shadow:0 0 8px var(--a),0 0 18px var(--a)}h2::
 <p>サーボに白い羽をつける前に使います。アームが急に動くので、手をはなしてから押してください。</p>
 <div id="trims"></div>
 <p>角度が少しずれている時に、1度ずつ直します。このiPhoneが覚えます。</p>
-<p>「微調整」は、micro:bitの最初の数字が「11」のプログラムで動きます。</p>
+<p>「微調整」は、micro:bitの最初の数字が「12」のプログラムで動きます。</p>
 </details>
 </div>
 <script>
@@ -231,14 +231,14 @@ $$('[data-c]').forEach(b=>hold(b,()=>{const c=(fine?'b':'a')+b.dataset.c;return 
 $$('[data-p]').forEach(b=>hold(b,()=>{const c=(fine?'q':'p')+b.dataset.p;return lit(b,()=>c)}));
 
 // 車をちょっとだけ動かす（押し続けると、ちょっとずつくり返す）
-const MS=[20,30,45,75,130], SLOW=[3,10,18,28,40]; let step=Math.min(4,Math.max(0,load('step4',0)|0)), power=1;
-$$('[data-n]').forEach(b=>hold(b,()=>{const v=b.dataset.n.split(',').map(Number), turn=v[0]!==v[1]?15:0;
-  // なめらか：弱い力で続けて動かす（m）。きざむ：短く動かす（n）。その場で回る時は、少し強くする
-  const c=power===0?`m${v.map(x=>x*(SLOW[step]+turn))}`:`n${v.map(x=>+(x*power).toFixed(2))},${MS[step]}`;return lit(b,()=>c,{once:true})}));
+const MS=[20,30,45,75,130], SLOW=[10,14,19,26,35]; let step=Math.min(4,Math.max(0,load('step4',0)|0)), power=1;
+$$('[data-n]').forEach(b=>hold(b,()=>{const v=b.dataset.n.split(',').map(Number), turn=v[0]!==v[1]?10:0;
+  // なめらか：とてもゆっくり続けて動かす（r。12番のプログラムが要る）。きざむ：短く動かす（n）。その場で回る時は、少し強くする
+  const c=power===0?`r${v.map(x=>x*(SLOW[step]+turn))}`:`n${v.map(x=>+(x*power).toFixed(2))},${MS[step]}`;return lit(b,()=>c,{once:true})}));
 const steps=[...$$('.step button')], showStep=()=>{steps.forEach((b,i)=>b.classList.toggle('on',i===step));$('#amt').textContent=step+1};
 steps.forEach((b,i)=>b.onclick=()=>{step=i;save('step4',i);showStep()}); showStep();
 // 車をちょっと動かす時の力（micro:bitの65%に、この数をかける）
-const pw=[...$$('.power button')], showPw=()=>{pw.forEach(b=>b.classList.toggle('on',+b.dataset.w===power));$('#how').textContent=power===0?'押している間、ゆっくり動く':'1回押すと、ちょっとだけ動く'};
+const pw=[...$$('.power button')], showPw=()=>{pw.forEach(b=>b.classList.toggle('on',+b.dataset.w===power));$('#lab').textContent=power===0?'速さ':'動く量';$('#how').textContent=power===0?'押している間、ゆっくり動く':'1回押すと、ちょっとだけ動く'};
 power=0; if(pw.some(b=>+b.dataset.w===load('power5',0)))power=load('power5',0);
 pw.forEach(b=>b.onclick=()=>{power=+b.dataset.w;save('power5',power);showPw()}); showPw();
 
